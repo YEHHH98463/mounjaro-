@@ -1,553 +1,1185 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>猛健樂庫存與拆劑小工具</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: #f4f7f6;
-      color: #1f2937;
-      padding: 16px;
-    }
-    .container { max-width: 820px; margin: 0 auto; }
-    .header {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .header h1 { margin: 0; font-size: 20px; color: #0f766e; }
-    .header p { margin: 4px 0 0; font-size: 13px; color: #6b7280; }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:active { transform: scale(0.98); }
-    .btn-primary { background: #0f766e; color: #fff; }
-    .btn-secondary { background: #e6f4f1; color: #0f766e; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 10px; font-size: 12px; }
-    .btn-small { background: #f3f4f6; color: #374151; padding: 6px 10px; font-size: 12px; }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .card {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .card-label { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
-    .card-value { font-size: 22px; font-weight: 700; color: #111827; }
-    .card-sub { font-size: 12px; color: #0f766e; margin-top: 4px; }
-
-    .section-title { font-size: 16px; font-weight: 700; margin: 18px 0 10px; }
-    .pen-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-    }
-    .pen-card {
-      background: #fff;
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      border: 1px solid #e5e7eb;
-    }
-    .pen-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .pen-name { font-size: 17px; font-weight: 700; color: #0f766e; }
-    .pen-total { font-size: 12px; color: #6b7280; }
-    .pen-stat { font-size: 13px; margin: 4px 0; }
-    .pen-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-
-    .panel {
-      background: #fff;
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      margin-top: 12px;
-      border: 2px solid #0f766e;
-    }
-    .hidden { display: none; }
-    .form-row { margin-bottom: 12px; }
-    .form-row label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-    .form-row input, .form-row select {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 14px;
-      background: #fff;
-    }
-    .hint { font-size: 12px; color: #0f766e; margin-top: 4px; }
-
-    .log-item {
-      background: #fff;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      border: 1px solid #e5e7eb;
-    }
-    .log-main { font-size: 14px; font-weight: 600; }
-    .log-meta { font-size: 12px; color: #6b7280; margin-top: 2px; }
-    #statusBar {
-      background: #fef3c7;
-      color: #92400e;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 12px;
-      display: none;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猛健樂 (Mounjaro) 庫存與施打紀錄小工具</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        mint: {
+                            50: '#f0fdf9',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        },
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 自訂滾動條 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* 進度條動畫 */
+        .progress-bar {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
 </head>
-<body>
-<div class="container">
-  <div id="statusBar"></div>
+<body class="min-h-screen flex flex-col">
 
-  <div class="header">
-    <div>
-      <h1>猛健樂庫存與拆劑小工具</h1>
-      <p>1 支筆 4 標準劑量（總量 = 筆劑量 × 4），支援拆劑施打與剩餘 mg 精算</p>
+    <!-- 頂部導覽列 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-mint-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-syringe text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-navy-900 leading-tight">猛健樂庫存管家</h1>
+                    <p class="text-[11px] text-slate-500 hidden sm:block">Mounjaro 拆劑量換算與施打追蹤</p>
+                </div>
+            </div>
+            
+            <!-- 右側功能按鈕 (備份/匯入) -->
+            <div class="flex items-center gap-2">
+                <button onclick="exportData()" class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5" title="匯出 JSON 備份">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden sm:inline">匯出備份</span>
+                </button>
+                <label class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="匯入 JSON 備份">
+                    <i class="fa-solid fa-upload"></i>
+                    <span class="hidden sm:inline">匯入</span>
+                    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <!-- 全域提示訊息 Toast -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 主內容區 -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- 區塊 1：庫存總覽儀表板 -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 總剩餘劑量卡片 -->
+            <div class="bg-gradient-to-br from-navy-900 to-navy-800 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 opacity-10">
+                    <i class="fa-solid fa-prescription-bottle-medical text-8xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-300 text-sm font-medium">手邊總剩餘劑量</span>
+                        <span id="unopenedBadge" class="bg-mint-600/30 text-mint-200 border border-mint-500/30 text-xs px-2.5 py-0.5 rounded-full font-medium">
+                            未拆封 0 支
+                        </span>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-1.5">
+                        <span id="totalRemainingMg" class="text-4xl font-bold tracking-tight text-white">0</span>
+                        <span class="text-lg font-medium text-mint-400">mg</span>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-700/70 flex items-center justify-between text-xs text-slate-300">
+                    <span>依計畫每次 <strong id="planDoseDisplay" class="text-white">2.5</strong> mg</span>
+                    <span>預計可用至 <strong id="estimatedEndDate" class="text-mint-300">--</strong></span>
+                </div>
+            </div>
+
+            <!-- 目前使用中的筆卡片 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-semibold text-navy-800 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-mint-500 animate-pulse"></span>
+                            正在使用的筆
+                        </span>
+                        <span id="activePenSpecBadge" class="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                            無使用中
+                        </span>
+                    </div>
+                    
+                    <div id="activePenContent">
+                        <div class="flex items-baseline justify-between mt-2">
+                            <div>
+                                <span id="activePenRemaining" class="text-3xl font-bold text-mint-600">0</span>
+                                <span class="text-sm text-slate-500">/ <span id="activePenTotal">0</span> mg</span>
+                            </div>
+                            <span id="activePenPercent" class="text-xs font-semibold text-slate-500">0%</span>
+                        </div>
+                        <!-- 進度條 -->
+                        <div class="w-full bg-slate-100 rounded-full h-2.5 mt-2.5 overflow-hidden">
+                            <div id="activePenBar" class="bg-mint-500 h-2.5 rounded-full progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="activePenFooter" class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">開筆日：<span id="activePenOpenDate" class="font-medium text-slate-700">--</span></span>
+                    <span id="activePenDaysBadge" class="font-medium text-slate-500">--</span>
+                </div>
+            </div>
+
+            <!-- 預估可用次數換算器 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm font-semibold text-navy-800">
+                            <i class="fa-solid fa-calculator text-mint-600 mr-1"></i>可用次數換算
+                        </span>
+                        <div class="flex items-center gap-1 text-xs">
+                            <label for="targetDoseSelect" class="text-slate-500">目標:</label>
+                            <select id="targetDoseSelect" onchange="updatePlanDose(this.value)" class="bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 font-medium text-navy-800 focus:outline-none focus:border-mint-500">
+                                <option value="1.25">1.25mg</option>
+                                <option value="2.5" selected>2.5mg</option>
+                                <option value="3.75">3.75mg</option>
+                                <option value="5">5.0mg</option>
+                                <option value="7.5">7.5mg</option>
+                                <option value="10">10mg</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between items-center p-2 rounded-lg bg-mint-50/70 border border-mint-100">
+                            <span class="font-medium text-navy-800">若打 2.5 mg / 週</span>
+                            <span class="font-bold text-mint-700 text-sm"><span id="calc25">0</span> 次 <span class="text-xs font-normal text-slate-500">(約 <span id="weeks25">0</span> 週)</span></span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 rounded-lg bg-slate-50">
+                            <span class="font-medium text-slate-700">若打 3.75 mg / 週</span>
+                            <span class="font-bold text-navy-800"><span id="calc375">0</span> 次 <span class="text-xs font-normal text-slate-500">(約 <span id="weeks375">0</span> 週)</span></span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 rounded-lg bg-slate-50">
+                            <span class="font-medium text-slate-700">若打 5.0 mg / 週</span>
+                            <span class="font-bold text-navy-800"><span id="calc50">0</span> 次 <span class="text-xs font-normal text-slate-500">(約 <span id="weeks50">0</span> 週)</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 2：主要操作區 (記錄施打 & 新增庫存) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- 左側：記錄本次施打 (佔 7 欄) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-mint-100 text-mint-700 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </span>
+                        記錄本次施打（自動扣庫存）
+                    </h2>
+                </div>
+
+                <form id="injectionForm" onsubmit="handleInjectionSubmit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- 施打日期 -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">施打日期</label>
+                            <input type="date" id="injDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-mint-500/20 focus:border-mint-500">
+                        </div>
+
+                        <!-- 施打劑量 -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">實際施打劑量 (mg)</label>
+                            <div class="relative">
+                                <input type="number" id="injDose" step="0.05" min="0.1" max="60" value="2.5" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-mint-500/20 focus:border-mint-500">
+                                <span class="absolute right-3 top-2 text-xs text-slate-400 font-medium">mg</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 快速劑量選擇按鈕 -->
+                    <div>
+                        <span class="block text-[11px] text-slate-400 mb-1.5">快速帶入常用劑量：</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="setInjDose(1.25)" class="dose-preset px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 hover:border-mint-500 hover:bg-mint-50 text-slate-700 transition">1.25 mg</button>
+                            <button type="button" onclick="setInjDose(2.5)" class="dose-preset px-2.5 py-1 text-xs font-medium rounded-lg border border-mint-500 bg-mint-50 text-mint-700 transition">2.5 mg (半支5mg)</button>
+                            <button type="button" onclick="setInjDose(3.75)" class="dose-preset px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 hover:border-mint-500 hover:bg-mint-50 text-slate-700 transition">3.75 mg</button>
+                            <button type="button" onclick="setInjDose(5)" class="dose-preset px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 hover:border-mint-500 hover:bg-mint-50 text-slate-700 transition">5.0 mg</button>
+                            <button type="button" onclick="setInjDose(7.5)" class="dose-preset px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 hover:border-mint-500 hover:bg-mint-50 text-slate-700 transition">7.5 mg</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- 施打部位 -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">施打部位</label>
+                            <select id="injSite" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-mint-500/20 focus:border-mint-500">
+                                <option value="左腹">左腹 (Left Abdomen)</option>
+                                <option value="右腹">右腹 (Right Abdomen)</option>
+                                <option value="左大腿">左大腿 (Left Thigh)</option>
+                                <option value="右大腿">右大腿 (Right Thigh)</option>
+                                <option value="左手臂">左手臂 (Left Arm)</option>
+                                <option value="右手臂">右手臂 (Right Arm)</option>
+                            </select>
+                        </div>
+
+                        <!-- 體重紀錄 (選填) -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">當日體重 (選填)</label>
+                            <div class="relative">
+                                <input type="number" id="injWeight" step="0.1" min="20" max="300" placeholder="例如: 68.5" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-mint-500/20 focus:border-mint-500">
+                                <span class="absolute right-3 top-2 text-xs text-slate-400 font-medium">kg</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 備註 -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">身體反應 / 備註 (選填)</label>
+                        <input type="text" id="injNote" placeholder="例如：轉30格、食慾抑制不錯、無明顯副作用..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-mint-500/20 focus:border-mint-500">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 px-4 bg-mint-600 hover:bg-mint-700 active:scale-[0.99] text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check-circle"></i>
+                        確認施打並扣除庫存
+                    </button>
+                </form>
+            </div>
+
+            <!-- 右側：新增購入庫存 (佔 5 欄) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 text-navy-800 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-plus"></i>
+                            </span>
+                            新增買進庫存
+                        </h2>
+                    </div>
+
+                    <form id="addPenForm" onsubmit="handleAddPenSubmit(event)" class="space-y-3.5">
+                        <!-- 筆型規格 -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">筆型規格 (單支4次總量)</label>
+                            <select id="penSpecSelect" onchange="toggleCustomTotalMg()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-navy-900 focus:outline-none focus:border-mint-500">
+                                <option value="2.5">2.5 mg 規格 (總量 10 mg / 支)</option>
+                                <option value="5" selected>5.0 mg 規格 (總量 20 mg / 支)</option>
+                                <option value="7.5">7.5 mg 規格 (總量 30 mg / 支)</option>
+                                <option value="10">10.0 mg 規格 (總量 40 mg / 支)</option>
+                                <option value="12.5">12.5 mg 規格 (總量 50 mg / 支)</option>
+                                <option value="15">15.0 mg 規格 (總量 60 mg / 支)</option>
+                                <option value="custom">自訂單支總劑量 (mg)</option>
+                            </select>
+                        </div>
+
+                        <!-- 自訂總量欄位 (預設隱藏) -->
+                        <div id="customTotalMgBox" class="hidden">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">自訂單支總有效劑量 (mg)</label>
+                            <input type="number" id="customTotalMg" step="0.5" min="1" placeholder="輸入整支筆的總 mg 數" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-mint-500">
+                        </div>
+
+                        <!-- 殘液緩衝選項 -->
+                        <div class="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">
+                            <input type="checkbox" id="includeBuffer" class="mt-0.5 rounded text-mint-600 focus:ring-mint-500">
+                            <label for="includeBuffer" class="text-xs text-slate-600 leading-relaxed cursor-pointer">
+                                計入額外緩衝/殘液 (+1次原廠劑量)<br>
+                                <span class="text-[11px] text-slate-400">勾選後 5mg 筆將以 25mg 計算（含第5劑餘液）</span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- 購買數量 -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">買進支數</label>
+                                <input type="number" id="penQty" min="1" max="20" value="1" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-navy-900 focus:outline-none focus:border-mint-500">
+                            </div>
+
+                            <!-- 購入日期 -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">購入日期</label>
+                                <input type="date" id="penBuyDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-mint-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- 有效期限 -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">包裝效期 (選填)</label>
+                                <input type="date" id="penExpDate" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-mint-500">
+                            </div>
+                            <!-- 初始狀態 -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">入庫狀態</label>
+                                <select id="penInitialStatus" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-mint-500">
+                                    <option value="unopened">未拆封庫存</option>
+                                    <option value="active">立即開筆使用</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 備註 -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">購買備註 (選填)</label>
+                            <input type="text" id="penNote" placeholder="例如：診所購入 $12,000..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-mint-500">
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 bg-navy-800 hover:bg-navy-900 active:scale-[0.99] text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 mt-2">
+                            <i class="fa-solid fa-box-open"></i>
+                            加入庫存清單
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 3：分頁切換 (單支筆庫存清單 / 歷史施打紀錄) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <!-- 分頁標籤列 -->
+            <div class="flex border-b border-slate-200 bg-slate-50/50">
+                <button id="tabPens" onclick="switchTab('pens')" class="flex-1 py-3.5 px-4 text-sm font-bold text-mint-700 border-b-2 border-mint-600 bg-white flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-vials"></i>
+                    單支筆庫存明細 (<span id="penCountBadge">0</span>)
+                </button>
+                <button id="tabHistory" onclick="switchTab('history')" class="flex-1 py-3.5 px-4 text-sm font-medium text-slate-500 hover:text-navy-800 border-b-2 border-transparent flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    施打歷史紀錄 (<span id="historyCountBadge">0</span>)
+                </button>
+            </div>
+
+            <!-- 分頁內容 1：單支筆庫存明細 -->
+            <div id="panelPens" class="p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <p class="text-xs text-slate-500">
+                        <i class="fa-solid fa-circle-info text-mint-600 mr-1"></i>
+                        開筆後建議於 <strong>30 天內</strong> 使用完畢（可置於 30°C 以下室溫或冷藏）。
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs text-slate-500 flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="showEmptyPens" onchange="renderAll()" class="rounded text-mint-600">
+                            顯示已用完的筆
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 筆列表容器 -->
+                <div id="pensListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- JS 動態生成卡片 -->
+                </div>
+            </div>
+
+            <!-- 分頁內容 2：施打歷史紀錄 -->
+            <div id="panelHistory" class="p-4 sm:p-6 hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 bg-slate-50/70">
+                                <th class="py-3 px-3 rounded-tl-lg">施打日期</th>
+                                <th class="py-3 px-3">施打劑量</th>
+                                <th class="py-3 px-3">部位</th>
+                                <th class="py-3 px-3">體重</th>
+                                <th class="py-3 px-3">備註 / 扣除來源</th>
+                                <th class="py-3 px-3 text-right rounded-tr-lg">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- JS 動態生成列 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="emptyHistoryState" class="hidden text-center py-10 text-slate-400">
+                    <i class="fa-regular fa-calendar-xmark text-3xl mb-2"></i>
+                    <p class="text-sm">尚無施打紀錄，請從上方表單記錄您的第一次施打！</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾溫馨提示 -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-6 px-4">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-start sm:items-center gap-2 text-amber-700 bg-amber-50 px-3.5 py-2.5 rounded-xl border border-amber-200/70">
+                <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5 sm:mt-0"></i>
+                <span><strong>醫療安全提示：</strong>拆劑量施打（計算轉格數或使用胰島素空針抽藥）請務必遵照專業醫師指示與無菌操作規範，切勿共用針頭。</span>
+            </div>
+            <div class="text-slate-400 shrink-0">
+                資料儲存於本機瀏覽器 • 建議定期匯出備份
+            </div>
+        </div>
+    </footer>
+
+    <!-- 自訂確認對話框 Modal (取代原生 confirm/alert) -->
+    <div id="customModal" class="fixed inset-0 bg-navy-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 transform transition-all">
+            <h3 id="modalTitle" class="text-lg font-bold text-navy-900 mb-2">確認操作</h3>
+            <p id="modalMessage" class="text-sm text-slate-600 mb-6 leading-relaxed">確定要執行此操作嗎？</p>
+            <div class="flex justify-end gap-2.5">
+                <button id="modalCancelBtn" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">取消</button>
+                <button id="modalConfirmBtn" class="px-4 py-2 text-sm font-semibold text-white bg-mint-600 hover:bg-mint-700 rounded-xl transition">確定</button>
+            </div>
+        </div>
     </div>
-    <div class="btn-group">
-      <button type="button" class="btn-primary" onclick="openBox('shot')">記錄施打</button>
-      <button type="button" class="btn-secondary" onclick="openBox('stock')">新增入庫</button>
-      <button type="button" class="btn-small" onclick="loadSample()">載入範例</button>
-      <button type="button" class="btn-small" onclick="resetAll()">清空重設</button>
-    </div>
-  </div>
 
-  <div class="summary-grid">
-    <div class="card">
-      <div class="card-label">總剩餘劑量</div>
-      <div class="card-value" id="sumMg">0 mg</div>
-      <div class="card-sub" id="sumPensText">0 支完整筆換算</div>
-    </div>
-    <div class="card">
-      <div class="card-label">目前每次施打劑量</div>
-      <select id="currentDoseSelect" onchange="changeCurrentDose()" style="padding:6px;border-radius:8px;border:1px solid #d1d5db;font-size:15px;font-weight:700;width:100%;">
-        <option value="2.5">2.5 mg（拆劑常用）</option>
-        <option value="5">5 mg</option>
-        <option value="7.5">7.5 mg</option>
-        <option value="10">10 mg</option>
-        <option value="12.5">12.5 mg</option>
-        <option value="15">15 mg</option>
-      </select>
-      <div class="card-sub" id="sumShotsText">約可打 0 次</div>
-    </div>
-    <div class="card">
-      <div class="card-label">施打週期（天）</div>
-      <select id="intervalSelect" onchange="changeInterval()" style="padding:6px;border-radius:8px;border:1px solid #d1d5db;font-size:15px;font-weight:700;width:100%;">
-        <option value="7">每 7 天一次</option>
-        <option value="5">每 5 天一次</option>
-        <option value="3">每 3 天一次</option>
-        <option value="4">每 4 天一次</option>
-      </select>
-      <div class="card-sub" id="runOutText">尚無施打紀錄</div>
-    </div>
-  </div>
+    <script>
+        // ==========================================
+        // 1. 狀態與資料結構管理 (localStorage)
+        // ==========================================
+        const STORAGE_KEY = 'mounjaro_tracker_data_v1';
 
-  <!-- 記錄施打面板 -->
-  <div id="shotBox" class="panel hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong>記錄施打</strong>
-      <button type="button" class="btn-small" onclick="closeBoxes()">關閉</button>
-    </div>
-    <div class="form-row">
-      <label>選擇使用的筆規格（1支 = 4倍劑量）</label>
-      <select id="shotPenSelect" onchange="updateShotHint()"></select>
-    </div>
-    <div class="form-row">
-      <label>本次實際施打劑量（mg）</label>
-      <select id="shotDoseSelect" onchange="updateShotHint()">
-        <option value="2.5">2.5 mg</option>
-        <option value="5">5 mg</option>
-        <option value="7.5">7.5 mg</option>
-        <option value="10">10 mg</option>
-        <option value="12.5">12.5 mg</option>
-        <option value="15">15 mg</option>
-      </select>
-      <div class="hint" id="shotCalcHint"></div>
-    </div>
-    <div class="form-row">
-      <label>施打日期</label>
-      <input type="date" id="shotDate" />
-    </div>
-    <div class="form-row">
-      <label>備註（選填，例如：左腹、拆劑第3次）</label>
-      <input type="text" id="shotNote" placeholder="例如：拆劑 2.5mg" />
-    </div>
-    <button type="button" class="btn-primary" onclick="saveShot()">確認扣除並儲存</button>
-  </div>
+        let appState = {
+            pens: [],       // 單支筆陣列: { id, specLabel, totalMg, remainingMg, status: 'unopened'|'active'|'empty', buyDate, openDate, expDate, note }
+            injections: [], // 施打紀錄: { id, date, dose, site, weight, note, deductions: [{ penId, amount }] }
+            planDose: 2.5   // 預設每週計畫劑量
+        };
 
-  <!-- 新增入庫面板 -->
-  <div id="stockBox" class="panel hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong>新增入庫（購買注射筆）</strong>
-      <button type="button" class="btn-small" onclick="closeBoxes()">關閉</button>
-    </div>
-    <div class="form-row">
-      <label>筆規格</label>
-      <select id="stockPenSelect"></select>
-    </div>
-    <div class="form-row">
-      <label>購買幾支筆</label>
-      <input type="number" id="stockCount" min="1" step="1" value="1" />
-    </div>
-    <div class="form-row">
-      <label>備註（選填）</label>
-      <input type="text" id="stockNote" placeholder="例如：診所購入" />
-    </div>
-    <button type="button" class="btn-primary" onclick="saveStock()">確認加入庫存</button>
-  </div>
+        // 初始化頁面
+        window.onload = function() {
+            loadData();
+            initDefaultDates();
+            renderAll();
+        };
 
-  <div class="section-title">各規格筆庫存（1支 = 4標準劑量）</div>
-  <div class="pen-grid" id="penGrid"></div>
+        // 載入資料
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = {
+                        pens: parsed.pens || [],
+                        injections: parsed.injections || [],
+                        planDose: parsed.planDose || 2.5
+                    };
+                } else {
+                    // 若完全無資料，建立一筆範例庫存讓使用者好上手（可刪除）
+                    const today = getTodayStr();
+                    appState.pens.push({
+                        id: generateId(),
+                        specLabel: '5 mg 規格 (範例)',
+                        totalMg: 20,
+                        remainingMg: 20,
+                        status: 'active',
+                        buyDate: today,
+                        openDate: today,
+                        expDate: '',
+                        note: '預設範例：5mg筆總量20mg，可打8次2.5mg'
+                    });
+                    saveData();
+                }
+            } catch (e) {
+                console.error('讀取資料失敗:', e);
+                showToast('讀取本地資料發生錯誤，已載入預設狀態', 'error');
+            }
+            document.getElementById('targetDoseSelect').value = appState.planDose;
+        }
 
-  <div class="section-title">最近施打紀錄</div>
-  <div id="logList"></div>
-</div>
+        // 儲存資料
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('儲存資料失敗:', e);
+                showToast('無法儲存資料至瀏覽器，請檢查儲存空間', 'error');
+            }
+        }
 
-<script>
-const PEN_SPECS = [2.5, 5, 7.5, 10, 12.5, 15];
-const STORAGE_KEY = "mounjaro_simple_v1";
+        // 設定表單預設今天日期
+        function initDefaultDates() {
+            const today = getTodayStr();
+            document.getElementById('injDate').value = today;
+            document.getElementById('penBuyDate').value = today;
+        }
 
-let state = {
-  currentDose: 2.5,
-  intervalDays: 7,
-  // 每個規格儲存剩餘總 mg（例如 5mg 筆 1 支 = 20mg）
-  remMg: { 2.5: 0, 5: 0, 7.5: 0, 10: 0, 12.5: 0, 15: 0 },
-  logs: []
-};
+        function getTodayStr() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now - offset).toISOString().split('T')[0];
+        }
 
-function showStatus(msg) {
-  const el = document.getElementById("statusBar");
-  el.textContent = msg;
-  el.style.display = "block";
-}
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
+        }
 
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    showStatus("無法寫入本機儲存空間，請檢查瀏覽器無痕或儲存權限。");
-  }
-}
+        // 避免浮點數誤差 (例如 20 - 2.5 - 2.5 精準保留兩位小數)
+        function roundMg(num) {
+            return Math.round((num + Number.EPSILON) * 100) / 100;
+        }
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      state = {
-        currentDose: Number(parsed.currentDose) || 2.5,
-        intervalDays: Number(parsed.intervalDays) || 7,
-        remMg: Object.assign({ 2.5: 0, 5: 0, 7.5: 0, 10: 0, 12.5: 0, 15: 0 }, parsed.remMg || {}),
-        logs: Array.isArray(parsed.logs) ? parsed.logs : []
-      };
-    }
-  } catch (e) {
-    // 忽略損毀舊資料
-  }
-}
+        // ==========================================
+        // 2. 核心業務邏輯：新增庫存 & 扣庫存施打
+        // ==========================================
 
-function formatNum(n) {
-  return Math.round(n * 100) / 100;
-}
+        function toggleCustomTotalMg() {
+            const val = document.getElementById('penSpecSelect').value;
+            const customBox = document.getElementById('customTotalMgBox');
+            if (val === 'custom') {
+                customBox.classList.remove('hidden');
+                document.getElementById('customTotalMg').required = true;
+            } else {
+                customBox.classList.add('hidden');
+                document.getElementById('customTotalMg').required = false;
+            }
+        }
 
-function renderAll() {
-  document.getElementById("currentDoseSelect").value = String(state.currentDose);
-  document.getElementById("intervalSelect").value = String(state.intervalDays);
+        // 新增買進筆
+        function handleAddPenSubmit(e) {
+            e.preventDefault();
+            const specVal = document.getElementById('penSpecSelect').value;
+            const includeBuffer = document.getElementById('includeBuffer').checked;
+            const qty = parseInt(document.getElementById('penQty').value, 10) || 1;
+            const buyDate = document.getElementById('penBuyDate').value;
+            const expDate = document.getElementById('penExpDate').value;
+            const initialStatus = document.getElementById('penInitialStatus').value;
+            const note = document.getElementById('penNote').value.trim();
 
-  let totalMg = 0;
-  let fullPenEquivalent = 0;
+            let totalMg = 0;
+            let specLabel = '';
 
-  PEN_SPECS.forEach(spec => {
-    const mg = Number(state.remMg[spec]) || 0;
-    const penTotalMg = spec * 4;
-    totalMg += mg;
-    fullPenEquivalent += mg / penTotalMg;
-  });
+            if (specVal === 'custom') {
+                totalMg = parseFloat(document.getElementById('customTotalMg').value);
+                if (!totalMg || totalMg <= 0) {
+                    showToast('請輸入有效的單支總劑量 (mg)', 'error');
+                    return;
+                }
+                specLabel = `自訂 ${totalMg}mg`;
+            } else {
+                const baseSpec = parseFloat(specVal);
+                // 原廠標準 4 劑；若勾選殘液緩衝則算 5 劑
+                const multiplier = includeBuffer ? 5 : 4;
+                totalMg = roundMg(baseSpec * multiplier);
+                specLabel = `${baseSpec} mg 規格${includeBuffer ? ' (含殘液)' : ''}`;
+            }
 
-  const dose = Number(state.currentDose) || 2.5;
-  const possibleShots = Math.floor(totalMg / dose);
+            // 檢查目前是否已經有使用中的筆
+            let hasActivePen = appState.pens.some(p => p.status === 'active' && p.remainingMg > 0);
 
-  document.getElementById("sumMg").textContent = formatNum(totalMg) + " mg";
-  document.getElementById("sumPensText").textContent = "約當 " + formatNum(fullPenEquivalent) + " 支筆（每支4劑量）";
-  document.getElementById("sumShotsText").textContent = "以每次 " + dose + " mg 計，約可打 " + possibleShots + " 次";
+            for (let i = 0; i < qty; i++) {
+                // 如果使用者選「立即開筆使用」，第一支設為 active（若原本無 active 的筆）
+                let status = 'unopened';
+                let openDate = null;
 
-  if (possibleShots > 0 && state.logs.length > 0) {
-    const sorted = [...state.logs].sort((a, b) => (a.date < b.date ? 1 : -1));
-    const lastDate = new Date(sorted[0].date + "T00:00:00");
-    if (!isNaN(lastDate.getTime())) {
-      const estDays = possibleShots * Number(state.intervalDays || 7);
-      const runOutDate = new Date(lastDate.getTime() + estDays * 86400000);
-      const yyyy = runOutDate.getFullYear();
-      const mm = String(runOutDate.getMonth() + 1).padStart(2, "0");
-      const dd = String(runOutDate.getDate()).padStart(2, "0");
-      document.getElementById("runOutText").textContent = "預計約 " + yyyy + "/" + mm + "/" + dd + " 用完";
-    }
-  } else {
-    document.getElementById("runOutText").textContent = possibleShots > 0 ? "尚無上次施打日" : "庫存不足";
-  }
+                if (initialStatus === 'active' && i === 0 && !hasActivePen) {
+                    status = 'active';
+                    openDate = getTodayStr();
+                    hasActivePen = true;
+                } else if (initialStatus === 'active' && i === 0 && hasActivePen) {
+                    // 若原本已有使用中的筆，仍依使用者要求設為 active（允許同時有兩支拆封，但提示）
+                    status = 'active';
+                    openDate = getTodayStr();
+                }
 
-  // 渲染各規格卡片
-  const grid = document.getElementById("penGrid");
-  grid.innerHTML = "";
-  PEN_SPECS.forEach(spec => {
-    const mg = Number(state.remMg[spec]) || 0;
-    const penTotalMg = spec * 4;
-    const origShotsLeft = Math.floor(mg / spec);
-    const splitShotsLeft = Math.floor(mg / dose);
+                appState.pens.push({
+                    id: generateId() + '_' + i,
+                    specLabel: specLabel,
+                    totalMg: totalMg,
+                    remainingMg: totalMg,
+                    status: status,
+                    buyDate: buyDate,
+                    openDate: openDate,
+                    expDate: expDate,
+                    note: note
+                });
+            }
 
-    const card = document.createElement("div");
-    card.className = "pen-card";
-    card.innerHTML =
-      '<div class="pen-top">' +
-        '<span class="pen-name">' + spec + ' mg 筆</span>' +
-        '<span class="pen-total">1支=' + penTotalMg + 'mg</span>' +
-      '</div>' +
-      '<div class="pen-stat">剩餘總量：<strong>' + formatNum(mg) + ' mg</strong></div>' +
-      '<div class="pen-stat">原規格（' + spec + 'mg）可打：<strong>' + origShotsLeft + ' 次</strong></div>' +
-      '<div class="pen-stat">目前劑量（' + dose + 'mg）可打：<strong>' + splitShotsLeft + ' 次</strong></div>' +
-      '<div class="pen-actions">' +
-        '<button type="button" class="btn-small" onclick="addOnePen(' + spec + ')">+1支</button>' +
-        '<button type="button" class="btn-small" onclick="adjustMg(' + spec + ', -' + dose + ')">-' + dose + 'mg</button>' +
-        '<button type="button" class="btn-small" onclick="manualSetMg(' + spec + ')">改mg</button>' +
-      '</div>';
-    grid.appendChild(card);
-  });
+            saveData();
+            renderAll();
+            document.getElementById('penNote').value = '';
+            showToast(`已成功新增 ${qty} 支「${specLabel}」（共 ${roundMg(totalMg * qty)} mg）`, 'success');
+        }
 
-  // 更新下拉選單
-  const shotPenSel = document.getElementById("shotPenSelect");
-  const stockPenSel = document.getElementById("stockPenSelect");
-  const prevShotPen = shotPenSel.value;
-  const prevStockPen = stockPenSel.value;
-  shotPenSel.innerHTML = "";
-  stockPenSel.innerHTML = "";
+        // 快速帶入施打劑量
+        function setInjDose(dose) {
+            document.getElementById('injDose').value = dose;
+            document.querySelectorAll('.dose-preset').forEach(btn => {
+                btn.classList.remove('border-mint-500', 'bg-mint-50', 'text-mint-700');
+                btn.classList.add('border-slate-200', 'text-slate-700');
+                if (btn.textContent.includes(dose + ' ')) {
+                    btn.classList.add('border-mint-500', 'bg-mint-50', 'text-mint-700');
+                    btn.classList.remove('border-slate-200', 'text-slate-700');
+                }
+            });
+        }
 
-  PEN_SPECS.forEach(spec => {
-    const mg = formatNum(Number(state.remMg[spec]) || 0);
-    const opt1 = document.createElement("option");
-    opt1.value = String(spec);
-    opt1.textContent = spec + " mg 筆（剩 " + mg + " mg）";
-    shotPenSel.appendChild(opt1);
+        // 處理施打並自動扣庫存
+        function handleInjectionSubmit(e) {
+            e.preventDefault();
+            const date = document.getElementById('injDate').value;
+            const dose = parseFloat(document.getElementById('injDose').value);
+            const site = document.getElementById('injSite').value;
+            const weight = document.getElementById('injWeight').value;
+            const note = document.getElementById('injNote').value.trim();
 
-    const opt2 = document.createElement("option");
-    opt2.value = String(spec);
-    opt2.textContent = spec + " mg 筆（1支 " + (spec * 4) + " mg）";
-    stockPenSel.appendChild(opt2);
-  });
+            if (!dose || dose <= 0) {
+                showToast('請輸入大於 0 的施打劑量', 'error');
+                return;
+            }
 
-  if (prevShotPen) shotPenSel.value = prevShotPen;
-  if (prevStockPen) stockPenSel.value = prevStockPen;
-  updateShotHint();
+            // 計算總可用庫存
+            const totalAvailable = roundMg(
+                appState.pens
+                    .filter(p => p.status !== 'empty' && p.remainingMg > 0)
+                    .reduce((sum, p) => sum + p.remainingMg, 0)
+            );
 
-  // 渲染施打紀錄
-  const logList = document.getElementById("logList");
-  if (state.logs.length === 0) {
-    logList.innerHTML = '<div class="card" style="color:#6b7280;font-size:13px;">目前尚無施打紀錄</div>';
-  } else {
-    logList.innerHTML = "";
-    state.logs.forEach((item, idx) => {
-      const row = document.createElement("div");
-      row.className = "log-item";
-      row.innerHTML =
-        '<div>' +
-          '<div class="log-main">' + item.date + '・施打 ' + item.dose + ' mg（使用 ' + item.penSpec + ' mg 筆）</div>' +
-          '<div class="log-meta">' + (item.note ? item.note + '・' : '') + '扣 ' + item.dose + ' mg</div>' +
-        '</div>' +
-        '<button type="button" class="btn-danger" onclick="deleteLog(' + idx + ')">刪除並還原</button>';
-      logList.appendChild(row);
-    });
-  }
-}
+            if (totalAvailable < dose) {
+                showToast(`庫存不足！目前總剩餘僅 ${totalAvailable} mg，無法扣除 ${dose} mg。請先新增庫存筆。`, 'error');
+                return;
+            }
 
-function openBox(type) {
-  document.getElementById("shotBox").classList.add("hidden");
-  document.getElementById("stockBox").classList.add("hidden");
-  if (type === "shot") {
-    document.getElementById("shotDoseSelect").value = String(state.currentDose);
-    if (!document.getElementById("shotDate").value) {
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById("shotDate").value = today;
-    }
-    updateShotHint();
-    document.getElementById("shotBox").classList.remove("hidden");
-  } else if (type === "stock") {
-    document.getElementById("stockBox").classList.remove("hidden");
-  }
-}
+            // 執行扣庫存邏輯
+            let needed = dose;
+            let deductions = []; // 記錄從哪幾支筆各扣了多少，方便日後刪除紀錄時還原
+            let openedNewPenCount = 0;
 
-function closeBoxes() {
-  document.getElementById("shotBox").classList.add("hidden");
-  document.getElementById("stockBox").classList.add("hidden");
-}
+            // 1. 優先從 status === 'active' 的筆扣除（若有複數支，依開筆日較早者優先）
+            const activePens = appState.pens
+                .filter(p => p.status === 'active' && p.remainingMg > 0)
+                .sort((a, b) => (a.openDate || '').localeCompare(b.openDate || ''));
 
-function updateShotHint() {
-  const penSpec = Number(document.getElementById("shotPenSelect").value) || 5;
-  const dose = Number(document.getElementById("shotDoseSelect").value) || 2.5;
-  const rem = Number(state.remMg[penSpec]) || 0;
-  const after = rem - dose;
-  const clicksApprox = Math.round((dose / penSpec) * 60);
-  const hint = document.getElementById("shotCalcHint");
-  if (after < 0) {
-    hint.textContent = "目前該支筆剩餘 " + formatNum(rem) + " mg，不足扣除 " + dose + " mg（約需 " + clicksApprox + " clicks）。";
-    hint.style.color = "#b91c1c";
-  } else {
-    hint.textContent = "約 " + clicksApprox + " clicks｜打完該筆剩餘 " + formatNum(after) + " mg（依 " + dose + " mg 拆劑還可打 " + Math.floor(after / dose) + " 次）。";
-    hint.style.color = "#0f766e";
-  }
-}
+            for (let pen of activePens) {
+                if (needed <= 0) break;
+                const deduct = Math.min(pen.remainingMg, needed);
+                pen.remainingMg = roundMg(pen.remainingMg - deduct);
+                needed = roundMg(needed - deduct);
+                deductions.push({ penId: pen.id, amount: deduct, specLabel: pen.specLabel });
 
-function saveShot() {
-  const penSpec = Number(document.getElementById("shotPenSelect").value);
-  const dose = Number(document.getElementById("shotDoseSelect").value);
-  const date = document.getElementById("shotDate").value || new Date().toISOString().slice(0, 10);
-  const note = document.getElementById("shotNote").value.trim();
-  const rem = Number(state.remMg[penSpec]) || 0;
+                if (pen.remainingMg <= 0) {
+                    pen.remainingMg = 0;
+                    pen.status = 'empty';
+                }
+            }
 
-  if (rem < dose) {
-    alert("這支 " + penSpec + " mg 筆剩餘 " + formatNum(rem) + " mg，不夠打 " + dose + " mg 喔！請先入庫或改選其他筆。");
-    return;
-  }
+            // 2. 若 active 的筆不夠扣，自動開啟未拆封 ('unopened') 的筆（依效期或購入日排序）
+            if (needed > 0) {
+                const unopenedPens = appState.pens
+                    .filter(p => p.status === 'unopened' && p.remainingMg > 0)
+                    .sort((a, b) => (a.buyDate || '').localeCompare(b.buyDate || ''));
 
-  state.remMg[penSpec] = formatNum(rem - dose);
-  state.logs.unshift({
-    date: date,
-    penSpec: penSpec,
-    dose: dose,
-    note: note
-  });
-  document.getElementById("shotNote").value = "";
-  saveState();
-  closeBoxes();
-  renderAll();
-}
+                for (let pen of unopenedPens) {
+                    if (needed <= 0) break;
+                    // 開啟新筆
+                    pen.status = 'active';
+                    pen.openDate = date;
+                    openedNewPenCount++;
 
-function saveStock() {
-  const penSpec = Number(document.getElementById("stockPenSelect").value);
-  const count = parseInt(document.getElementById("stockCount").value, 10);
-  const note = document.getElementById("stockNote").value.trim();
+                    const deduct = Math.min(pen.remainingMg, needed);
+                    pen.remainingMg = roundMg(pen.remainingMg - deduct);
+                    needed = roundMg(needed - deduct);
+                    deductions.push({ penId: pen.id, amount: deduct, specLabel: pen.specLabel });
 
-  if (!count || count < 1) {
-    alert("請輸入至少 1 支筆");
-    return;
-  }
+                    if (pen.remainingMg <= 0) {
+                        pen.remainingMg = 0;
+                        pen.status = 'empty';
+                    }
+                }
+            }
 
-  const addMg = penSpec * 4 * count;
-  state.remMg[penSpec] = formatNum((Number(state.remMg[penSpec]) || 0) + addMg);
-  document.getElementById("stockNote").value = "";
-  document.getElementById("stockCount").value = "1";
-  saveState();
-  closeBoxes();
-  renderAll();
-}
+            // 3. 檢查是否剛好把 active 的筆用完，且還有未拆封庫存 -> 貼心提示（不自動強制開下一支，等下次施打再自動開，避免提前計算30天效期）
+            const remainingActive = appState.pens.some(p => p.status === 'active' && p.remainingMg > 0);
+            const remainingUnopened = appState.pens.filter(p => p.status === 'unopened').length;
 
-function addOnePen(spec) {
-  state.remMg[spec] = formatNum((Number(state.remMg[spec]) || 0) + spec * 4);
-  saveState();
-  renderAll();
-}
+            // 新增施打紀錄
+            appState.injections.unshift({
+                id: generateId(),
+                date,
+                dose,
+                site,
+                weight: weight ? parseFloat(weight) : null,
+                note,
+                deductions
+            });
 
-function adjustMg(spec, delta) {
-  const next = (Number(state.remMg[spec]) || 0) + delta;
-  if (next < 0) {
-    alert("剩餘劑量不能小於 0 mg");
-    return;
-  }
-  state.remMg[spec] = formatNum(next);
-  saveState();
-  renderAll();
-}
+            // 依日期新到舊排序
+            appState.injections.sort((a, b) => b.date.localeCompare(a.date));
 
-function manualSetMg(spec) {
-  const current = formatNum(Number(state.remMg[spec]) || 0);
-  const input = prompt("請輸入「" + spec + " mg 筆」目前實際剩餘總 mg 數：", String(current));
-  if (input === null) return;
-  const val = parseFloat(input);
-  if (isNaN(val) || val < 0) {
-    alert("請輸入有效的非負數字");
-    return;
-  }
-  state.remMg[spec] = formatNum(val);
-  saveState();
-  renderAll();
-}
+            saveData();
+            renderAll();
 
-function deleteLog(index) {
-  const item = state.logs[index];
-  if (!item) return;
-  if (!confirm("確定要刪除這筆施打紀錄並把 " + item.dose + " mg 加回 " + item.penSpec + " mg 筆庫存嗎？")) return;
-  state.remMg[item.penSpec] = formatNum((Number(state.remMg[item.penSpec]) || 0) + Number(item.dose));
-  state.logs.splice(index, 1);
-  saveState();
-  renderAll();
-}
+            // 清空部分欄位
+            document.getElementById('injNote').value = '';
 
-function changeCurrentDose() {
-  state.currentDose = Number(document.getElementById("currentDoseSelect").value) || 2.5;
-  saveState();
-  renderAll();
-}
+            let msg = `已記錄施打 ${dose} mg（${site}）！`;
+            if (openedNewPenCount > 0) {
+                msg += ` 已自動為您開啟 ${openedNewPenCount} 支新筆銜接扣除。`;
+            } else if (!remainingActive && remainingUnopened > 0) {
+                msg += ` 本支筆已用完，下次施打時將自動開啟庫存新筆。`;
+            } else if (!remainingActive && remainingUnopened === 0) {
+                msg += ` ⚠️ 所有庫存筆皆已用完，記得補貨囉！`;
+            }
+            showToast(msg, 'success');
+        }
 
-function changeInterval() {
-  state.intervalDays = Number(document.getElementById("intervalSelect").value) || 7;
-  saveState();
-  renderAll();
-}
+        // 手動開啟某支未拆封的筆
+        function activatePen(penId) {
+            const pen = appState.pens.find(p => p.id === penId);
+            if (!pen || pen.status !== 'unopened') return;
 
-function loadSample() {
-  const today = new Date().toISOString().slice(0, 10);
-  state = {
-    currentDose: 2.5,
-    intervalDays: 7,
-    remMg: { 2.5: 0, 5: 15, 7.5: 0, 10: 0, 12.5: 0, 15: 0 },
-    logs: [
-      { date: today, penSpec: 5, dose: 2.5, note: "5mg筆拆打第1次" }
-    ]
-  };
-  saveState();
-  renderAll();
-}
+            pen.status = 'active';
+            pen.openDate = getTodayStr();
+            saveData();
+            renderAll();
+            showToast(`已將「${pen.specLabel}」設為使用中（開筆日：${pen.openDate}）`, 'success');
+        }
 
-function resetAll() {
-  if (!confirm("確定要清空所有庫存與施打紀錄嗎？")) return;
-  state = {
-    currentDose: 2.5,
-    intervalDays: 7,
-    remMg: { 2.5: 0, 5: 0, 7.5: 0, 10: 0, 12.5: 0, 15: 0 },
-    logs: []
-  };
-  saveState();
-  renderAll();
-}
+        // 刪除單支筆
+        function deletePen(penId) {
+            openModal(
+                '刪除庫存筆',
+                '確定要刪除這支筆的紀錄嗎？此動作無法復原。',
+                () => {
+                    appState.pens = appState.pens.filter(p => p.id !== penId);
+                    saveData();
+                    renderAll();
+                    showToast('已刪除該筆庫存紀錄', 'info');
+                }
+            );
+        }
 
-loadState();
-renderAll();
-</script>
+        // 刪除施打紀錄並還原庫存
+        function deleteInjection(injId) {
+            const inj = appState.injections.find(i => i.id === injId);
+            if (!inj) return;
+
+            openModal(
+                '刪除施打紀錄並還原庫存',
+                `確定要刪除 ${inj.date} 施打 ${inj.dose} mg 的紀錄嗎？系統將會把 ${inj.dose} mg 自動加回原本扣除的筆中。`,
+                () => {
+                    // 還原劑量到原本的筆
+                    if (inj.deductions && Array.isArray(inj.deductions)) {
+                        inj.deductions.forEach(d => {
+                            const pen = appState.pens.find(p => p.id === d.penId);
+                            if (pen) {
+                                pen.remainingMg = roundMg(Math.min(pen.totalMg, pen.remainingMg + d.amount));
+                                if (pen.remainingMg > 0 && pen.status === 'empty') {
+                                    pen.status = 'active';
+                                }
+                            }
+                        });
+                    }
+
+                    appState.injections = appState.injections.filter(i => i.id !== injId);
+                    saveData();
+                    renderAll();
+                    showToast(`已刪除紀錄並還原 ${inj.dose} mg 至庫存`, 'success');
+                }
+            );
+        }
+
+        // 更新目標每週計畫劑量
+        function updatePlanDose(val) {
+            appState.planDose = parseFloat(val) || 2.5;
+            saveData();
+            renderDashboard();
+        }
+
+        // ==========================================
+        // 3. UI 渲染邏輯
+        // ==========================================
+
+        function renderAll() {
+            renderDashboard();
+            renderPensList();
+            renderHistoryTable();
+        }
+
+        function renderDashboard() {
+            // 計算總剩餘劑量 & 未拆封支數
+            const activePens = appState.pens.filter(p => p.status === 'active' && p.remainingMg > 0);
+            const unopenedPens = appState.pens.filter(p => p.status === 'unopened' && p.remainingMg > 0);
+            
+            const totalRemaining = roundMg(
+                [...activePens, ...unopenedPens].reduce((sum, p) => sum + p.remainingMg, 0)
+            );
+
+            document.getElementById('totalRemainingMg').textContent = totalRemaining;
+            document.getElementById('unopenedBadge').textContent = `未拆封 ${unopenedPens.length} 支`;
+
+            // 計算可用次數換算
+            const c25 = Math.floor(totalRemaining / 2.5);
+            const c375 = Math.floor(totalRemaining / 3.75);
+            const c50 = Math.floor(totalRemaining / 5.0);
+
+            document.getElementById('calc25').textContent = c25;
+            document.getElementById('weeks25').textContent = c25;
+            document.getElementById('calc375').textContent = c375;
+            document.getElementById('weeks375').textContent = c375;
+            document.getElementById('calc50').textContent = c50;
+            document.getElementById('weeks50').textContent = c50;
+
+            // 計算目標計畫預計用完日期
+            const planDose = appState.planDose;
+            document.getElementById('planDoseDisplay').textContent = planDose;
+            const planCount = Math.floor(totalRemaining / planDose);
+            if (planCount > 0) {
+                // 若有最近一次施打日則從該日推算，否則從今天推算
+                let baseDate = new Date();
+                if (appState.injections.length > 0) {
+                    const lastInjDate = new Date(appState.injections[0].date);
+                    if (!isNaN(lastInjDate)) baseDate = lastInjDate;
+                }
+                baseDate.setDate(baseDate.getDate() + (planCount * 7));
+                const endStr = `${baseDate.getFullYear()}/${String(baseDate.getMonth() + 1).padStart(2, '0')}/${String(baseDate.getDate()).padStart(2, '0')}`;
+                document.getElementById('estimatedEndDate').textContent = `${endStr} (${planCount}次)`;
+            } else {
+                document.getElementById('estimatedEndDate').textContent = '不足 1 次';
+            }
+
+            // 渲染「正在使用的筆」卡片
+            if (activePens.length > 0) {
+                // 取開筆最早的那支為主顯示
+                activePens.sort((a, b) => (a.openDate || '').localeCompare(b.openDate || ''));
+                const current = activePens[0];
+                const pct = Math.min(100, Math.max(0, Math.round((current.remainingMg / current.totalMg) * 100)));
+
+                document.getElementById('activePenSpecBadge').textContent = current.specLabel + (activePens.length > 1 ? ` (+${activePens.length-1}支使用中)` : '');
+                document.getElementById('activePenSpecBadge').className = 'text-xs font-medium px-2 py-0.5 rounded-md bg-mint-100 text-mint-800';
+                document.getElementById('activePenRemaining').textContent = current.remainingMg;
+                document.getElementById('activePenTotal').textContent = current.totalMg;
+                document.getElementById('activePenPercent').textContent = `${pct}%`;
+                document.getElementById('activePenBar').style.width = `${pct}%`;
+                
+                // 顏色警示
+                const barEl = document.getElementById('activePenBar');
+                if (pct <= 25) {
+                    barEl.className = 'bg-amber-500 h-2.5 rounded-full progress-bar';
+                } else {
+                    barEl.className = 'bg-mint-500 h-2.5 rounded-full progress-bar';
+                }
+
+                // 計算開筆天數
+                document.getElementById('activePenOpenDate').textContent = current.openDate || '--';
+                if (current.openDate) {
+                    const days = Math.floor((new Date() - new Date(current.openDate)) / (1000 * 60 * 60 * 24));
+                    const daysBadge = document.getElementById('activePenDaysBadge');
+                    if (days > 30) {
+                        daysBadge.textContent = `已開筆 ${days} 天 (超過30天!)`;
+                        daysBadge.className = 'font-bold text-rose-600';
+                    } else if (days >= 24) {
+                        daysBadge.textContent = `已開筆 ${days} 天 (剩 ${30 - days} 天)`;
+                        daysBadge.className = 'font-semibold text-amber-600';
+                    } else {
+                        daysBadge.textContent = `已開筆 ${days} 天`;
+                        daysBadge.className = 'font-medium text-mint-700';
+                    }
+                }
+            } else {
+                document.getElementById('activePenSpecBadge').textContent = unopenedPens.length > 0 ? '待開新筆' : '無庫存';
+                document.getElementById('activePenSpecBadge').className = 'text-xs font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600';
+                document.getElementById('activePenRemaining').textContent = '0';
+                document.getElementById('activePenTotal').textContent = '0';
+                document.getElementById('activePenPercent').textContent = '0%';
+                document.getElementById('activePenBar').style.width = '0%';
+                document.getElementById('activePenOpenDate').textContent = '--';
+                document.getElementById('activePenDaysBadge').textContent = unopenedPens.length > 0 ? '下次施打自動開筆' : '請新增庫存';
+                document.getElementById('activePenDaysBadge').className = 'font-medium text-slate-400';
+            }
+        }
+
+        function renderPensList() {
+            const container = document.getElementById('pensListContainer');
+            const showEmpty = document.getElementById('showEmptyPens').checked;
+            
+            // 排序：使用中 > 未拆封 > 已用完
+            const statusWeight = { 'active': 1, 'unopened': 2, 'empty': 3 };
+            const filteredPens = appState.pens
+                .filter(p => showEmpty || p.status !== 'empty')
+                .sort((a, b) => statusWeight[a.status] - statusWeight[b.status]);
+
+            const activeAndUnopenedCount = appState.pens.filter(p => p.status !== 'empty').length;
+            document.getElementById('penCountBadge').textContent = activeAndUnopenedCount;
+
+            if (filteredPens.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-10 text-slate-400 bg-slate-50/50 rounded-xl border border-dashed border-slate-200">
+                        <i class="fa-solid fa-box-open text-3xl mb-2"></i>
+                        <p class="text-sm">目前沒有顯示中的庫存筆，請從上方「新增買進庫存」加入。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredPens.map(pen => {
+                const pct = Math.min(100, Math.max(0, Math.round((pen.remainingMg / pen.totalMg) * 100)));
+                
+                let badgeHtml = '';
+                let cardBorder = 'border-slate-200';
+                let barColor = 'bg-mint-500';
+                let actionBtn = '';
+
+                if (pen.status === 'active') {
+                    badgeHtml = `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-mint-100 text-mint-800 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-mint-600"></span>使用中</span>`;
+                    cardBorder = 'border-mint-400 ring-1 ring-mint-500/20';
+                } else if (pen.status === 'unopened') {
+                    badgeHtml = `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700">未拆封</span>`;
+                    barColor = 'bg-slate-400';
+                    actionBtn = `<button onclick="activatePen('${pen.id}')" class="text-xs font-medium text-mint-700 hover:text-mint-800 bg-mint-50 hover:bg-mint-100 px-2.5 py-1 rounded-lg transition">手動開筆</button>`;
+                } else {
+                    badgeHtml = `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-400">已用完</span>`;
+                    cardBorder = 'border-slate-100 opacity-65';
+                    barColor = 'bg-slate-300';
+                }
+
+                // 開筆天數提醒
+                let openInfo = '';
+                if (pen.openDate) {
+                    const days = Math.floor((new Date() - new Date(pen.openDate)) / (1000 * 60 * 60 * 24));
+                    const warnClass = days > 30 ? 'text-rose-600 font-bold' : (days >= 24 ? 'text-amber-600 font-semibold' : 'text-slate-600');
+                    openInfo = `<div class="text-xs ${warnClass}">開筆日：${pen.openDate} (已開 ${days} 天)</div>`;
+                }
+
+                return `
+                    <div class="bg-white rounded-xl p-4 border ${cardBorder} shadow-2xs flex flex-col justify-between transition">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div>
+                                    <h3 class="font-bold text-navy-900 text-sm">${escapeHtml(pen.specLabel)}</h3>
+                                    <span class="text-[11px] text-slate-400">購入：${pen.buyDate || '--'} ${pen.expDate ? `• 效期：${pen.expDate}` : ''}</span>
+                                </div>
+                                ${badgeHtml}
+                            </div>
+
+                            <div class="mt-3">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-500">剩餘有效劑量</span>
+                                    <span class="font-bold text-navy-900">${pen.remainingMg} <span class="font-normal text-slate-400">/ ${pen.totalMg} mg (${pct}%)</span></span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                                    <div class="${barColor} h-2 rounded-full" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 space-y-1">
+                                ${openInfo}
+                                ${pen.note ? `<div class="text-xs text-slate-500 bg-slate-50 px-2.5 py-1.5 rounded-lg"><i class="fa-regular fa-note-sticky mr-1 text-slate-400"></i>${escapeHtml(pen.note)}</div>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                            <div>${actionBtn}</div>
+                            <button onclick="deletePen('${pen.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded transition" title="刪除此筆">
+                                <i class="fa-regular fa-trash-can"></i> 刪除
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHistoryTable() {
+            const tbody = document.getElementById('historyTableBody');
+            const emptyState = document.getElementById('emptyHistoryState');
+            document.getElementById('historyCountBadge').textContent = appState.injections.length;
+
+            if (appState.injections.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = appState.injections.map(inj => {
+                const sourceText = inj.deductions && inj.deductions.length > 0
+                    ? inj.deductions.map(d => `${d.specLabel || '庫存'} (-${d.amount}mg)`).join('、')
+                    : '';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-3 font-medium text-navy-900 whitespace-nowrap">${inj.date}</td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <span class="px-2.5 py-0.5 rounded-md bg-mint-50 text-mint-700 font-bold text-xs border border-mint-200/60">
+                                ${inj.dose} mg
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(inj.site)}</td>
+                        <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${inj.weight ? `${inj.weight} kg` : '<span class="text-slate-300">--</span>'}</td>
+                        <td class="py-3 px-3 text-xs text-slate-500">
+                            ${inj.note ? `<div class="text-slate-700 font-medium">${escapeHtml(inj.note)}</div>` : ''}
+                            <div class="text-[11px] text-slate-400">${escapeHtml(sourceText)}</div>
+                        </td>
+                        <td class="py-3 px-3 text-right whitespace-nowrap">
+                            <button onclick="deleteInjection('${inj.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50 transition" title="刪除並還原庫存">
+                                <i class="fa-regular fa-trash-can"></i> 刪除
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 分頁切換
+        function switchTab(tab) {
+            const tabPens = document.getElementById('tabPens');
+            const tabHistory = document.getElementById('tabHistory');
+            const panelPens = document.getElementById('panelPens');
+            const panelHistory = document.getElementById('panelHistory');
+
+            if (tab === 'pens') {
+                tabPens.className = 'flex-1 py-3.5 px-4 text-sm font-bold text-mint-700 border-b-2 border-mint-600 bg-white flex items-center justify-center gap-2 transition';
+                tabHistory.className = 'flex-1 py-3.5 px-4 text-sm font-medium text-slate-500 hover:text-navy-800 border-b-2 border-transparent flex items-center justify-center gap-2 transition';
+                panelPens.classList.remove('hidden');
+                panelHistory.classList.add('hidden');
+            } else {
+                tabHistory.className = 'flex-1 py-3.5 px-4 text-sm font-bold text-mint-700 border-b-2 border-mint-600 bg-white flex items-center justify-center gap-2 transition';
+                tabPens.className = 'flex-1 py-3.5 px-4 text-sm font-medium text-slate-500 hover:text-navy-800 border-b-2 border-transparent flex items-center justify-center gap-2 transition';
+                panelHistory.classList.remove('hidden');
+                panelPens.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 4. 匯出 / 匯入 JSON 備份
+        // ==========================================
+
+        function exportData() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mounjaro_backup_${getTodayStr()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('備份檔案已匯出下載！', 'success');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported.pens) && Array.isArray(imported.injections)) {
+                        openModal(
+                            '匯入備份資料',
+                            '匯入將會覆蓋目前瀏覽器中的所有庫存與施打紀錄，確定要繼續嗎？',
+                            () => {
+                                appState = {
+                                    pens: imported.pens,
+                                    injections: imported.injections,
+                                    planDose: imported.planDose || 2.5
+                                };
+                                saveData();
+                                document.getElementById('targetDoseSelect').value = appState.planDose;
+                                renderAll();
+                                showToast('備份資料已成功還原！', 'success');
+                            }
+                        );
+                    } else {
+                        showToast('檔案格式不正確，請選擇有效的備份 JSON 檔', 'error');
+                    }
+                } catch (err) {
+                    showToast('解析備份檔案失敗', 'error');
+                }
+                event.target.value = ''; // 重置 input
+            };
+            reader.readAsText(file);
+        }
+
+        // ==========================================
+        // 5. 輔助工具 (Toast 通知 & 自訂 Modal)
+        // ==========================================
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let colors = 'bg-navy-900 text-white border-navy-800';
+            let icon = 'fa-circle-info text-mint-400';
+            if (type === 'success') {
+                colors = 'bg-white text-navy-900 border-mint-200 shadow-lg';
+                icon = 'fa-circle-check text-mint-600';
+            } else if (type === 'error') {
+                colors = 'bg-white text-rose-900 border-rose-200 shadow-lg';
+                icon = 'fa-circle-exclamation text-rose-600';
+            }
+
+            toast.className = `pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-xl border text-xs font-medium leading-relaxed transition-all transform translate-y-2 opacity-0 ${colors}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-base mt-0.5 shrink-0"></i>
+                <div class="flex-1">${escapeHtml(message)}</div>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        let currentModalCallback = null;
+
+        function openModal(title, message, onConfirm) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            currentModalCallback = onConfirm;
+            
+            const modal = document.getElementById('customModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('modalConfirmBtn').onclick = () => {
+                closeModal();
+                if (currentModalCallback) currentModalCallback();
+            };
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            currentModalCallback = null;
+        }
+
+        function escapeHtml(unsafe) {
+            if (!unsafe) return '';
+            return String(unsafe)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
 </body>
 </html>
